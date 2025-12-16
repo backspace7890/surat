@@ -1,0 +1,203 @@
+nominal Pi
+clc;
+R=20;
+X=50;
+Y=j*6e-4;
+Z=R+X*j;
+Vr=132e3/sqrt(3);
+Ir=185.8865-j*115.031;
+A=1+(Y*Z)/2;
+B=Z;
+C=Y*(1+(Y*Z)/4);
+D=A;
+Vs=A*Vr+B*Ir;
+Is=C*Vr+D*Ir;
+slv=sqrt(3)*abs(Vs);
+spf=cos(angle(Vs)-angle(Is));
+sep=3*abs(Vs)*abs(Is)*spf;
+rpf=0.85;
+rep=3*abs(Vr)*abs(Ir)*rpf;
+eff=(rep/sep)*100;
+reg=(abs(Vs)-abs(Vr))/abs(Vr)*100;
+disp('spf'),disp(spf)
+disp('sep'),disp(sep)
+disp('rpf'),disp(rpf)
+disp('rep'),disp(rep)
+disp('reg'),disp(reg)
+disp('eff'),disp(eff)
+
+nominal T
+clc;
+R=20;
+X=52;
+Y=j*315e-6;
+Z=R+X*j;
+Vr=132e3/sqrt(3);
+Ir=131.2145-1j*80.27;
+A=1+(Y*Z)/2;
+B=Z*(1+(Y*Z)/4);
+C=Y;
+D=A;
+Vs=A*Vr+B*Ir;
+Is=C*Vr+D*Ir;
+slv=sqrt(3)*abs(Vs);
+spf=cos(angle(Vs)-angle(Is));
+sep=3*abs(Vs)*abs(Is)*spf;
+rpf=0.85;
+rep=3*abs(Vr)*abs(Ir)*rpf;
+eff=(rep/sep)*100;
+reg=(abs(Vs)-abs(Vr))/abs(Vr)*100;
+disp('spf'),disp(spf)
+disp('sep'),disp(sep)
+disp('rpf'),disp(rpf)
+disp('rep'),disp(rep)
+disp('reg'),disp(reg)
+disp('eff'),disp(eff)
+disp(A);
+disp(B);
+disp(C);
+disp(D);
+
+Direct inspection method
+clc;
+NB=input("Enter no of buses excluding reference bus:");
+NL=input("Enter no of lines:");
+Ybus=zeros(NB,NB);
+for i=1:NL
+    fprintf("Enter the details of bus no %g \n",i);
+    FB=input("From Bus: ");
+    TB=input("To Bus: ");
+    Z=input("Impedence: ");
+    y=1/Z;
+    if(FB>0 && TB>0)
+        Ybus(FB,FB)=Ybus(FB,FB)+y;
+        Ybus(TB,TB)=Ybus(TB,TB)+y;
+        Ybus(FB,TB)=Ybus(FB,TB)-y;
+        Ybus(TB,FB)=Ybus(TB,FB);
+    elseif(FB==0)
+        Ybus(TB,TB)=Ybus(TB,TB)+y;
+    elseif(TB==0)
+        Ybus(FB,FB)=Ybus(FB,FB)+y;
+    end
+end
+Ybus
+
+Singular transformation
+clc;
+line=input("Enter no of lines: ");
+bus=input("Enter no of buses excluding reference bus:");
+zprimitive=zeros(line,line);
+A=zeros(line,bus);
+for i=1:line
+    fprintf("Enter the details of bus no %g \n",i);
+    FB=input("From bus");
+    TB=input("To bus");
+    zprimitive(i,i)=input("Self impedances");
+    type=input("Mutual impedance(Y/N)",'s');
+    if type =='Y'
+        EN=input("Element Number:");
+        zprimitive(i,EN)=input("Mutual impedance");
+        zprimitive(EN,i)=zprimitive(i,EN);
+    end
+    if(FB~=0 && TB~=0)
+        A(i,FB)=1;
+        A(i,TB)=-1;
+    elseif(FB==0)
+        A(i,TB)=-1;
+    elseif(TB==0)
+        A(i,FB)=1;
+    end
+end
+yprimitive=inv(zprimitive);
+Ybus=A'*yprimitive*A;
+Ybus
+
+non salient pole
+clc;
+xs=12.5;
+ia=4.33;
+v=400/sqrt(3);
+phi=acos(0.8);
+e=v+(ia*xs)*j
+delta=angle(e)-angle(v);
+reg=(abs(e)-abs(v))/abs(v)*100;
+exp=(abs(e)*abs(v)/xs)*sin(delta);
+peakp=(abs(e)*abs(v)/xs);
+disp("E="),disp(e);
+disp("Reg="),disp(reg);
+disp("Exp="),disp(exp);
+disp("Peak power="),disp(peakp);
+delta=linspace(0,pi,100);
+plot(delta,exp*sin(delta),'r');
+
+
+salient
+clc;
+xd=15;
+xq=10;
+v=400/sqrt(3);
+ia=4.33;
+phi=acos(0.8);
+delta=atan((ia*xq*cos(phi))/(abs(v)+(ia*xq)*sin(phi)));
+e=abs(v)*cos(delta)+ia*xd*sin(phi+delta);
+reactivepower=((abs(v)*abs(v))/2) * ((1/xq)-(1/xd))*sin(2*delta);
+exp=((abs(e)*abs(v))/xd)*sin(delta);
+peak=(abs(e)*abs(v))/xd;
+disp(e);
+disp(delta);
+disp(exp);
+disp(peak);
+delta=linspace(0,pi,100);
+plot(delta,exp*sin(delta),'r',delta,reactivepower*sin(2*delta),'g',delta,exp*sin(delta)+reactivepower*sin(2*delta),'b');
+legend('Excitation power', 'Reluctance power', 'Total power');
+ylabel('power');
+xlabel('delta(radians)');
+grid on; 
+
+bus current,bus voltage line flow
+clc;
+nb=input("Enter no of bus :");
+nl=input("no of lines:");
+ybus=zeros(nb,nb);
+for i=1:nl
+    fprintf("Enter details of bus no %g \n",i);
+    fb=input("From bus");
+    tb=input("To bus");
+    z=input("impedance");
+    y=1/z;
+    if(fb>0 && tb>0)
+        ybus(fb,fb)=ybus(fb,fb)+y;
+        ybus(tb,tb)=ybus(tb,tb)+y;
+        ybus(fb,tb)=ybus(fb,tb)-y;
+        ybus(tb,fb)=ybus(fb,tb);
+    elseif(fb==0)
+        ybus(tb,tb)=ybus(tb,tb)+y;
+    elseif(tb==0)
+        ybus(fb,fb)=ybus(fb,fb)+y;
+    end
+end
+ybus
+vbus=[];
+for i=1:nb
+    fprintf("voltages of bus no %g \n",i);
+    v=input("voltage :-->");
+    vbus=[vbus;v];
+end
+ibus=ybus*vbus;
+sbus=vbus.*conj(ibus);
+Lflows=[];
+for i=1:nb
+    for j=1:nb
+        if(i<j)
+            If=(vbus(i)-vbus(j))*(-ybus(i,j));
+            Ib=-If;
+            sf=vbus(i)*conj(If);
+            sb=vbus(j)*conj(Ib);
+            if(sf~=0 && sb~=0)
+                s=[i j sf;j i sb];
+                Lflows=[Lflows;s];
+            end
+        end
+    end
+end
+ibus,sbus,Lflows
